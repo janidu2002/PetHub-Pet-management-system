@@ -17,7 +17,6 @@ const Login = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const { login } = useAuth();
 
-  // Yup validation schema
   const validationSchema = Yup.object().shape({
     email: Yup.string()
       .trim()
