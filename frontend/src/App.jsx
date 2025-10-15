@@ -13,7 +13,12 @@ import Checkout from './pages/Checkout';
 import Orders from './pages/Orders';
 import OrderDetails from './pages/OrderDetails';
 import Shop from './pages/Shop';
+import ProductDetail from './pages/ProductDetail';
 import Payment from './pages/payment';
+import AdminLogin from './pages/AdminLogin';
+import DoctorDetail from './pages/DoctorDetail';
+import DoctorsList from './pages/DoctorsList';
+import AppointmentDetails from './pages/AppointmentDetails';
 
 function App() {
   return (
@@ -21,6 +26,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/register" element={<Register />} />
         <Route
           path="/dashboard"
@@ -31,6 +37,7 @@ function App() {
           }
         />
         <Route path="/shop" element={<Shop />} />
+        <Route path="/product/:id" element={<ProductDetail />} />
         <Route
           path="/payment"
           element={
@@ -56,10 +63,34 @@ function App() {
           }
         />
         <Route
+          path="/doctors"
+          element={
+            <ProtectedRoute>
+              <DoctorsList />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctors/:id"
+          element={
+            <ProtectedRoute>
+              <DoctorDetail />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/appointments"
           element={
             <ProtectedRoute>
               <MyAppointments />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/appointments/:id"
+          element={
+            <ProtectedRoute>
+              <AppointmentDetails />
             </ProtectedRoute>
           }
         />

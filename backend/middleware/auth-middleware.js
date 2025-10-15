@@ -22,6 +22,14 @@ export const protect = async (req, res, next) => {
       });
     }
 
+    // Check if user is active
+    if (!req.user.isActive) {
+      return res.status(403).json({ 
+        success: false, 
+        message: 'Account is deactivated. Please contact administrator.' 
+      });
+    }
+
     next();
   } catch (error) {
     res.status(401).json({ 

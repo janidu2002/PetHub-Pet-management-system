@@ -1,16 +1,28 @@
 import express from 'express';
-import { listProducts, getProduct, createProduct, updateProduct, deleteProduct } from '../controllers/ProductController.js';
 import { protect, adminOnly } from '../middleware/auth-middleware.js';
+import {
+  getAllProducts,
+  getProductById,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+  getProductsByCategory,
+  searchProducts
+} from '../controllers/ProductController.js';
 
 const router = express.Router();
 
-router.get('/', listProducts);
-router.get('/:id', getProduct);
+// Public routes
+router.get('/', getAllProducts);
+router.get('/search', searchProducts);
+router.get('/category/:category', getProductsByCategory);
+router.get('/:id', getProductById);
 
-router.post('/', protect, adminOnly, createProduct);
-router.put('/:id', protect, adminOnly, updateProduct);
-router.delete('/:id', protect, adminOnly, deleteProduct);
+// Admin-only routes
+router.use(protect, adminOnly);
+
+router.post('/', createProduct);
+router.put('/:id', updateProduct);
+router.delete('/:id', deleteProduct);
 
 export default router;
-
-

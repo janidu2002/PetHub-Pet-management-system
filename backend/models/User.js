@@ -40,6 +40,10 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  isActive: {
+    type: Boolean,
+    default: true
+  },
   savedPaymentMethods: [
     {
       brand: { type: String },

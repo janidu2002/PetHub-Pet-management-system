@@ -21,9 +21,7 @@ import PetDialog from './PetDialog';
 import DeleteDialog from './DeleteDialog';
 import PetTable from './PetTable';
 import PetCard from './PetCard';
-
-// API configuration
-const API_BASE_URL = 'http://localhost:5000/api'; // Update with your backend URL
+import api from '../services/api';
 
 const PetsSection = () => {
   const [pets, setPets] = useState([]);
@@ -67,18 +65,7 @@ const PetsSection = () => {
       setFetchLoading(true);
       setError(null);
       
-      const response = await fetch(`${API_BASE_URL}/pets`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-      
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      
-      const data = await response.json();
+      const { data } = await api.get('/pets');
       
       if (data.success) {
         setPets(data.data || []);
@@ -115,24 +102,7 @@ const PetsSection = () => {
       return { success: true, data: newPet };
     }
 
-    const response = await fetch(`${API_BASE_URL}/pets`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(petData),
-    });
-    
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    
-    const data = await response.json();
-    
-    if (!data.success) {
-      throw new Error(data.message || 'Failed to create pet');
-    }
-    
+    const { data } = await api.post('/pets', petData);
     return data;
   };
 
@@ -149,24 +119,7 @@ const PetsSection = () => {
       };
     }
 
-    const response = await fetch(`${API_BASE_URL}/pets/${id}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(petData),
-    });
-    
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    
-    const data = await response.json();
-    
-    if (!data.success) {
-      throw new Error(data.message || 'Failed to update pet');
-    }
-    
+    const { data } = await api.put(`/pets/${id}`, petData);
     return data;
   };
 
@@ -176,20 +129,7 @@ const PetsSection = () => {
       return { success: true };
     }
 
-    const response = await fetch(`${API_BASE_URL}/pets/${id}`, {
-      method: 'DELETE',
-    });
-    
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    
-    const data = await response.json();
-    
-    if (!data.success) {
-      throw new Error(data.message || 'Failed to delete pet');
-    }
-    
+    const { data } = await api.delete(`/pets/${id}`);
     return data;
   };
 

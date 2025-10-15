@@ -41,4 +41,10 @@ const appointmentSchema = new mongoose.Schema({
     }
 }, { timestamps: true });
 
+// Add compound index to prevent duplicate appointments for same doctor, date, and time
+appointmentSchema.index({ veterinarian: 1, appointmentDate: 1, appointmentTime: 1 }, { 
+    unique: true,
+    partialFilterExpression: { status: { $ne: 'Cancelled' } }
+});
+
 export default mongoose.model('Appointment', appointmentSchema);

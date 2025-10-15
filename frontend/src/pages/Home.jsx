@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { 
   Shield, Users, Lock, Zap, CheckCircle, ArrowRight, 
   Heart, Clock, Phone, MapPin, Star, Award, 
-  Stethoscope, Calendar, Activity, PawPrint 
+  Stethoscope, Calendar, Activity, PawPrint, DollarSign
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 

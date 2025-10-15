@@ -12,18 +12,24 @@ import doctorRoutes from './routes/DoctorRoutes.js'
 import productRoutes from './routes/ProductRoutes.js'
 import orderRoutes from './routes/oderRouters.js'
 import paymentRoutes from './routes/paymentRoutes'
+import reviewRoutes from './routes/ReviewRoutes.js'
+import packageRoutes from './routes/PackageRoutes.js'
 import Product from './models/Product.js'
 import Doctor from './models/Doctor.js'
+import ServicePackage from './models/ServicePackage.js'
 dotenv.config();
 
 const app = express();
 
 // Middleware
 app.use(cors({
-  origin: true,
-  credentials: true
+  origin: 'http://localhost:5173',
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(cookieParser());
 
 // Routes
@@ -36,6 +42,8 @@ app.use('/api/doctors', doctorRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/payment', paymentRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/packages', packageRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
@@ -88,6 +96,118 @@ mongoose.connect(process.env.MONGODB_URI)
         }
       } catch (e) {
         console.error('Product seeding failed:', e.message);
+      }
+    })();
+
+    // Seed service packages if empty (idempotent)
+    ;(async () => {
+      try {
+        const pkgCount = await ServicePackage.countDocuments();
+        if (pkgCount === 0) {
+          await ServicePackage.insertMany([
+            {
+              name: 'Basic Care',
+              description: 'Essential pet care services for budget-conscious pet owners',
+              price: 29.99,
+              billingCycle: 'monthly',
+              services: ['Basic health checkup', 'Vaccination reminders', 'General consultation'],
+              features: ['Monthly health checkup', 'Vaccination tracking', 'Basic grooming tips'],
+              maxPets: 2,
+              limits: {
+                vetVisits: 1,
+                groomingSessions: 0,
+                emergencyVisits: 0,
+                phoneConsultations: 2
+              },
+              benefits: {
+                priorityBooking: false,
+                homeVisits: false,
+                emergencyHotline: false,
+                petInsurance: false,
+                discountsOnProducts: 5
+              },
+              displayOrder: 1,
+              color: '#10B981'
+            },
+            {
+              name: 'Premium Care',
+              description: 'Comprehensive pet care with priority services and additional benefits',
+              price: 59.99,
+              billingCycle: 'monthly',
+              services: ['Priority appointments', 'Advanced health monitoring', 'Grooming services', 'Emergency support'],
+              features: ['Monthly health checkup', 'Priority booking', 'Grooming sessions', 'Emergency hotline', 'Health tracking'],
+              maxPets: 3,
+              limits: {
+                vetVisits: 2,
+                groomingSessions: 1,
+                emergencyVisits: 1,
+                phoneConsultations: 5
+              },
+              benefits: {
+                priorityBooking: true,
+                homeVisits: false,
+                emergencyHotline: true,
+                petInsurance: false,
+                discountsOnProducts: 10
+              },
+              displayOrder: 2,
+              isPopular: true,
+              color: '#3B82F6'
+            },
+            {
+              name: 'VIP Care',
+              description: 'Ultimate pet care experience with unlimited services and premium benefits',
+              price: 99.99,
+              billingCycle: 'monthly',
+              services: ['Unlimited vet visits', 'Home visits', 'Premium grooming', '24/7 emergency support', 'Pet insurance'],
+              features: ['Unlimited health checkups', 'Home visits available', 'Premium grooming', '24/7 emergency hotline', 'Pet insurance coverage'],
+              maxPets: 5,
+              limits: {
+                vetVisits: 0, // Unlimited
+                groomingSessions: 0, // Unlimited
+                emergencyVisits: 0, // Unlimited
+                phoneConsultations: 0 // Unlimited
+              },
+              benefits: {
+                priorityBooking: true,
+                homeVisits: true,
+                emergencyHotline: true,
+                petInsurance: true,
+                discountsOnProducts: 20
+              },
+              displayOrder: 3,
+              color: '#8B5CF6'
+            },
+            {
+              name: 'Annual Basic',
+              description: 'Basic care with annual billing - save 20%',
+              price: 287.99,
+              billingCycle: 'yearly',
+              services: ['Basic health checkup', 'Vaccination reminders', 'General consultation'],
+              features: ['Monthly health checkup', 'Vaccination tracking', 'Basic grooming tips'],
+              maxPets: 2,
+              discountPercentage: 20,
+              limits: {
+                vetVisits: 12,
+                groomingSessions: 0,
+                emergencyVisits: 0,
+                phoneConsultations: 24
+              },
+              benefits: {
+                priorityBooking: false,
+                homeVisits: false,
+                emergencyHotline: false,
+                petInsurance: false,
+                discountsOnProducts: 5
+              },
+              displayOrder: 4,
+              color: '#10B981'
+            }
+          ]);
+          console.log('Seeded default service packages');
+        }
+      } catch (e) {
+        console.error('Service package seeding failed:', e.message);
       }
     })();
     app.listen(process.env.PORT, () => {
