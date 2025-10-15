@@ -20,7 +20,7 @@ const Register = () => {
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const { register } = useAuth();
 
-  // Yup validation schema
+  //  validation schema
   const validationSchema = Yup.object().shape({
     name: Yup.string()
       .trim()
